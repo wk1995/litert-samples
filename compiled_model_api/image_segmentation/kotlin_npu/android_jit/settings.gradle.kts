@@ -40,17 +40,22 @@ rootProject.name = "Image Segmentation"
 
 include(":app")
 
-// NPU runtime libraries
-include(":litert_npu_runtime_libraries:runtime_strings")
+fun optionalModuleExists(path: String): Boolean {
+  val relativePath = path.removePrefix(":").replace(":", "/")
+  val moduleDir = file(relativePath)
+  return moduleDir.isDirectory &&
+    (file("$relativePath/build.gradle").isFile || file("$relativePath/build.gradle.kts").isFile)
+}
 
-include(":litert_npu_runtime_libraries:mediatek_runtime")
-
-include(":litert_npu_runtime_libraries:qualcomm_runtime_v69")
-
-include(":litert_npu_runtime_libraries:qualcomm_runtime_v73")
-
-include(":litert_npu_runtime_libraries:qualcomm_runtime_v75")
-
-include(":litert_npu_runtime_libraries:qualcomm_runtime_v79")
-
-include(":litert_npu_runtime_libraries:qualcomm_runtime_v81")
+// NPU runtime libraries are distributed separately and may be absent locally.
+listOf(
+    ":litert_npu_runtime_libraries:runtime_strings",
+    ":litert_npu_runtime_libraries:mediatek_runtime",
+    ":litert_npu_runtime_libraries:qualcomm_runtime_v69",
+    ":litert_npu_runtime_libraries:qualcomm_runtime_v73",
+    ":litert_npu_runtime_libraries:qualcomm_runtime_v75",
+    ":litert_npu_runtime_libraries:qualcomm_runtime_v79",
+    ":litert_npu_runtime_libraries:qualcomm_runtime_v81",
+  )
+  .filter(::optionalModuleExists)
+  .forEach(::include)

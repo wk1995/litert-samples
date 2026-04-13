@@ -21,6 +21,18 @@ plugins {
   alias(libs.plugins.compose.compiler)
 }
 
+val optionalRuntimeStringsProject = findProject(":litert_npu_runtime_libraries:runtime_strings")
+val optionalNpuRuntimeFeatures =
+  listOf(
+      ":litert_npu_runtime_libraries:mediatek_runtime",
+      ":litert_npu_runtime_libraries:qualcomm_runtime_v69",
+      ":litert_npu_runtime_libraries:qualcomm_runtime_v73",
+      ":litert_npu_runtime_libraries:qualcomm_runtime_v75",
+      ":litert_npu_runtime_libraries:qualcomm_runtime_v79",
+      ":litert_npu_runtime_libraries:qualcomm_runtime_v81",
+    )
+    .mapNotNull { findProject(it)?.path }
+
 android {
   namespace = "com.google.ai.edge.examples.image_segmentation"
   compileSdk = 36
@@ -56,12 +68,7 @@ android {
   packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" } }
 
   // NPU runtime libraries
-  dynamicFeatures.add(":litert_npu_runtime_libraries:mediatek_runtime")
-  dynamicFeatures.add(":litert_npu_runtime_libraries:qualcomm_runtime_v69")
-  dynamicFeatures.add(":litert_npu_runtime_libraries:qualcomm_runtime_v73")
-  dynamicFeatures.add(":litert_npu_runtime_libraries:qualcomm_runtime_v75")
-  dynamicFeatures.add(":litert_npu_runtime_libraries:qualcomm_runtime_v79")
-  dynamicFeatures.add(":litert_npu_runtime_libraries:qualcomm_runtime_v81")
+  dynamicFeatures.addAll(optionalNpuRuntimeFeatures)
 
   bundle {
     deviceTargetingConfig = file("device_targeting_configuration.xml")
@@ -85,7 +92,7 @@ apply(from = "download_model.gradle")
 
 dependencies {
   // Strings for NPU runtime libraries
-  implementation(project(":litert_npu_runtime_libraries:runtime_strings"))
+  optionalRuntimeStringsProject?.let { implementation(project(it.path)) }
 
   implementation(libs.litert)
 
